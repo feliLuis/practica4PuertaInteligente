@@ -1,0 +1,18 @@
+{
+  "grupos": [
+    {
+      "logGroupName": "/aws/lambda/chapa-almacenar-eventos",
+      "retentionInDays": 30
+    },
+    {
+      "logGroupName": "/aws/lambda/chapa-skill-alexa",
+      "retentionInDays": 30
+    }
+  ],
+  "invocacionAsincrona": {
+    "FunctionName": "chapa-almacenar-eventos",
+    "MaximumRetryAttempts": 2,
+    "MaximumEventAgeInSeconds": 3600
+  },
+  "nota": "Crear los grupos manualmente antes de invocar. Configurar alarmas de errores y throttling. Sin destino persistente de fallos, el agotamiento de reintentos puede perder eventos."
+}

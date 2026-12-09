@@ -1,0 +1,70 @@
+{
+  "confianza": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        },
+        "Action": "sts:AssumeRole"
+      }
+    ]
+  },
+  "RolAlmacenarEventosChapa": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": "dynamodb:PutItem",
+        "Resource": "arn:aws:dynamodb:us-east-2:<ID_CUENTA>:table/HistorialChapa",
+        "Condition": {
+          "ForAllValues:StringEquals": {
+            "dynamodb:LeadingKeys": [
+              "chapa-inteligente-01"
+            ]
+          }
+        }
+      },
+      {
+        "Effect": "Allow",
+        "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ],
+        "Resource": "arn:aws:logs:us-east-2:<ID_CUENTA>:log-group:/aws/lambda/chapa-almacenar-eventos:log-stream:*"
+      }
+    ]
+  },
+  "RolSkillAlexaChapa": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "dynamodb:GetItem",
+          "dynamodb:PutItem",
+          "dynamodb:DeleteItem"
+        ],
+        "Resource": "arn:aws:dynamodb:us-east-2:<ID_CUENTA>:table/VinculacionesAlexa"
+      },
+      {
+        "Effect": "Allow",
+        "Action": [
+          "iot:DescribeThing",
+          "iot:GetThingShadow",
+          "iot:UpdateThingShadow"
+        ],
+        "Resource": "arn:aws:iot:us-east-2:<ID_CUENTA>:thing/chapa-inteligente-01"
+      },
+      {
+        "Effect": "Allow",
+        "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ],
+        "Resource": "arn:aws:logs:us-east-2:<ID_CUENTA>:log-group:/aws/lambda/chapa-skill-alexa:log-stream:*"
+      }
+    ]
+  }
+}

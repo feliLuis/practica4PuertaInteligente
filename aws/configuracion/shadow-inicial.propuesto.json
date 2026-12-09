@@ -1,0 +1,11 @@
+{
+  "state": {
+    "reported": {
+      "estadoPuerta": "desconocido",
+      "estadoCerrojo": "desconocido",
+      "modoOperacion": "automatico",
+      "segundosAutocierre": 10,
+      "sensoresDisponibles": false
+    }
+  }
+}

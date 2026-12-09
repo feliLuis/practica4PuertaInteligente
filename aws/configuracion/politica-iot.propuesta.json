@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "iot:Connect",
+      "Resource": "arn:aws:iot:us-east-2:<ID_CUENTA>:client/chapa-inteligente-01"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iot:Publish",
+      "Resource": [
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/chapa/chapa-inteligente-01/eventos",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/chapa/chapa-inteligente-01/rfid/solicitud",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/update",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/get"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iot:Subscribe",
+      "Resource": [
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/chapa/chapa-inteligente-01/rfid/respuesta",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/$aws/things/chapa-inteligente-01/shadow/get/accepted",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/$aws/things/chapa-inteligente-01/shadow/get/rejected",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/$aws/things/chapa-inteligente-01/shadow/update/accepted",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/$aws/things/chapa-inteligente-01/shadow/update/rejected",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topicfilter/$aws/things/chapa-inteligente-01/shadow/update/delta"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iot:Receive",
+      "Resource": [
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/chapa/chapa-inteligente-01/rfid/respuesta",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/get/accepted",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/get/rejected",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/update/accepted",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/update/rejected",
+        "arn:aws:iot:us-east-2:<ID_CUENTA>:topic/$aws/things/chapa-inteligente-01/shadow/update/delta"
+      ]
+    }
+  ]
+}

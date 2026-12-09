@@ -1,0 +1,11 @@
+{
+  "name": "Protocolo",
+  "version": "1.0.0",
+  "description": "Protocolo compacto para la comunicacion local de la cerradura inteligente",
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ]
+}

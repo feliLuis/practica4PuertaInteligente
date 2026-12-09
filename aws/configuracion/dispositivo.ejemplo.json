@@ -1,0 +1,15 @@
+{
+  "region": "us-east-2",
+  "nombreObjeto": "chapa-inteligente-01",
+  "idCliente": "chapa-inteligente-01",
+  "puertoMQTT": 8883,
+  "endpointDatosIoT": "",
+  "ssidWifi": "",
+  "claveWifi": "",
+  "bssidPuntoAcceso": "",
+  "canalEspNow": 1,
+  "archivoCaRaiz": "",
+  "archivoCertificado": "",
+  "archivoClavePrivada": "",
+  "segundosReporteShadow": 30
+}

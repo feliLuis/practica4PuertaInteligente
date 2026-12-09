@@ -1,0 +1,51 @@
+{
+  "crearTablas": [
+    {
+      "TableName": "HistorialChapa",
+      "BillingMode": "PAY_PER_REQUEST",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "nombreObjeto",
+          "AttributeType": "S"
+        },
+        {
+          "AttributeName": "claveEvento",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "nombreObjeto",
+          "KeyType": "HASH"
+        },
+        {
+          "AttributeName": "claveEvento",
+          "KeyType": "RANGE"
+        }
+      ]
+    },
+    {
+      "TableName": "VinculacionesAlexa",
+      "BillingMode": "PAY_PER_REQUEST",
+      "AttributeDefinitions": [
+        {
+          "AttributeName": "idUsuario",
+          "AttributeType": "S"
+        }
+      ],
+      "KeySchema": [
+        {
+          "AttributeName": "idUsuario",
+          "KeyType": "HASH"
+        }
+      ]
+    }
+  ],
+  "activarTTL": {
+    "TableName": "HistorialChapa",
+    "TimeToLiveSpecification": {
+      "Enabled": true,
+      "AttributeName": "caducidad"
+    }
+  }
+}

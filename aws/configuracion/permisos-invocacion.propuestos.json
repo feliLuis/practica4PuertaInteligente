@@ -1,0 +1,17 @@
+{
+  "reglaIoT": {
+    "FunctionName": "chapa-almacenar-eventos",
+    "StatementId": "InvocacionReglaEventos",
+    "Action": "lambda:InvokeFunction",
+    "Principal": "iot.amazonaws.com",
+    "SourceAccount": "<ID_CUENTA>",
+    "SourceArn": "arn:aws:iot:us-east-2:<ID_CUENTA>:rule/ReglaEventosChapa"
+  },
+  "habilidadAlexa": {
+    "FunctionName": "chapa-skill-alexa",
+    "StatementId": "InvocacionSkillAlexa",
+    "Action": "lambda:InvokeFunction",
+    "Principal": "alexa-appkit.amazon.com",
+    "EventSourceToken": "<ID_HABILIDAD_ALEXA>"
+  }
+}

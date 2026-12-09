@@ -1,0 +1,13 @@
+{
+  "ruleName": "ReglaEventosChapa",
+  "ruleDisabled": false,
+  "awsIotSqlVersion": "2016-03-23",
+  "actions": [
+    {
+      "lambda": {
+        "functionArn": "arn:aws:lambda:us-east-2:<ID_CUENTA>:function:chapa-almacenar-eventos"
+      }
+    }
+  ],
+  "sql": "SELECT idEvento, marcaTiempo, tipoEvento, origen, resultado, estadoPuerta, estadoCerrojo, modoOperacion, segundosAutocierre, sensoresDisponibles, motivo, idCredencial, secuencia, diferido, simulado, topic(2) AS nombreObjeto, timestamp() AS marcaTiempoIngreso FROM 'chapa/chapa-inteligente-01/eventos'"
+}

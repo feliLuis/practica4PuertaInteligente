@@ -1,0 +1,119 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "chapa inteligente",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "DesbloquearCerrojo",
+          "slots": [],
+          "samples": [
+            "abre la puerta",
+            "abre la chapa",
+            "desbloquea la chapa",
+            "desbloquea la puerta",
+            "ordena la apertura del servo",
+            "mueve el servo a noventa grados",
+            "abre el banco experimental"
+          ]
+        },
+        {
+          "name": "ConsultarPuerta",
+          "slots": [],
+          "samples": [
+            "está cerrada la puerta",
+            "cómo está la puerta",
+            "estado de la puerta",
+            "la puerta está abierta",
+            "qué dice el Reed",
+            "estado del sensor Reed",
+            "qué reportó el sensor de puerta"
+          ]
+        },
+        {
+          "name": "ConsultarCerrojo",
+          "slots": [],
+          "samples": [
+            "está bloqueada la chapa",
+            "cómo está la chapa",
+            "estado de la chapa",
+            "el cerrojo está bloqueado",
+            "cuál fue la última orden del cerrojo",
+            "hay una solicitud pendiente para el cerrojo"
+          ]
+        },
+        {
+          "name": "ConsultarModo",
+          "slots": [],
+          "samples": [
+            "en qué modo está la chapa",
+            "cuál es el modo de la chapa",
+            "qué modo tiene la chapa",
+            "cuál es el último modo reportado"
+          ]
+        },
+        {
+          "name": "ConsultarAutocierre",
+          "slots": [],
+          "samples": [
+            "cuál es el tiempo de autocierre",
+            "cuánto tarda en bloquearse sola",
+            "en cuánto tiempo se cierra sola la chapa",
+            "qué tiempo de autocierre reportó el dispositivo"
+          ]
+        },
+        {
+          "name": "ConsultarServo",
+          "slots": [],
+          "samples": [
+            "cuál fue la última posición del servo",
+            "qué posición ordenó el servo",
+            "última posición ordenada del servomotor",
+            "qué ángulo se ordenó al servo",
+            "sigue en noventa grados el servo"
+          ]
+        },
+        {
+          "name": "ConsultarTarjeta",
+          "slots": [],
+          "samples": [
+            "cuál fue la última tarjeta utilizada",
+            "qué tarjeta se leyó por último",
+            "última credencial reportada",
+            "qué tarjeta autorizó el acceso"
+          ]
+        },
+        {
+          "name": "ConsultarSensores",
+          "slots": [],
+          "samples": [
+            "qué sensores están disponibles",
+            "hay lectura del Reed",
+            "están disponibles los sensores",
+            "disponibilidad de sensores"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "region": "us-east-2",
+  "idCuenta": "<ID_CUENTA>",
+  "nombreObjeto": "chapa-inteligente-01",
+  "numeroSerieObjeto": 1,
+  "politicaIoT": "PoliticaChapaInteligente",
+  "reglaIoT": "ReglaEventosChapa",
+  "lambdaAlmacenamiento": "chapa-almacenar-eventos",
+  "lambdaAlexa": "chapa-skill-alexa",
+  "tablaHistorial": "HistorialChapa",
+  "tablaVinculaciones": "VinculacionesAlexa",
+  "rolAlmacenamiento": "RolAlmacenarEventosChapa",
+  "rolAlexa": "RolSkillAlexaChapa",
+  "endpointDatosIoT": "",
+  "idHabilidadAlexa": "<ID_HABILIDAD_ALEXA>",
+  "retencionDias": 30,
+  "canalEspNow": 1,
+  "puertoMQTT": 8883
+}

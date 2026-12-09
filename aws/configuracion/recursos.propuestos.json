@@ -1,0 +1,6 @@
+{
+  "region": "us-east-2",
+  "thingName": "chapa-inteligente-01",
+  "policyName": "PoliticaChapaInteligente",
+  "perfilPlaca": "politica-iot.solo-telemetria.propuesta.json"
+}

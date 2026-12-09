@@ -1,0 +1,27 @@
+{
+  "chapa-almacenar-eventos": {
+    "FunctionName": "chapa-almacenar-eventos",
+    "Handler": "funcion_lambda.atender_solicitud",
+    "Role": "arn:aws:iam::<ID_CUENTA>:role/RolAlmacenarEventosChapa",
+    "Environment": {
+      "Variables": {
+        "NOMBRE_OBJETO": "chapa-inteligente-01",
+        "TABLA_HISTORIAL": "HistorialChapa",
+        "RETENCION_DIAS": "30"
+      }
+    }
+  },
+  "chapa-skill-alexa": {
+    "FunctionName": "chapa-skill-alexa",
+    "Handler": "funcion_lambda.atender_solicitud",
+    "Role": "arn:aws:iam::<ID_CUENTA>:role/RolSkillAlexaChapa",
+    "Environment": {
+      "Variables": {
+        "NOMBRE_OBJETO": "chapa-inteligente-01",
+        "TABLA_VINCULOS": "VinculacionesAlexa",
+        "NUMERO_SERIE_OBJETO": "1",
+        "ENDPOINT_DATOS_IOT": ""
+      }
+    }
+  }
+}
