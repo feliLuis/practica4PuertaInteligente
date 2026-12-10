@@ -38,9 +38,12 @@ Las carpetas principales son `programas_embebidos`, `compartido` y `pruebas`; la
 ## Componentes y responsabilidades
 
 - Sensores: `SensorPuerta` aplica 100 ms de estabilidad; `LectorRFID` valida y copia el UID; `GestorEnlaceSensores` envia cambios y latidos cada segundo.
+- Salida local: HC-SR04 en el ESP32 de sensores; TRIG en GPIO25 y ECHO en GPIO32 mediante divisor resistivo hacia 3.3 V. VCC va a 5 V y GND debe ser comun con el ESP32. No conectes ECHO directamente al GPIO.
 - Control: `ListaCredenciales` permite exclusivamente el desbloqueo configurado; `ControladorCerradura` conserva los modos manual, automatico y bloqueado; `GestorEnlaceControl` exige confirmacion Reed correlacionada para el autocierre; `ServoCerradura` emite las ordenes PWM existentes.
 - Transporte: `EnlaceEspNow` admite solo la MAC configurada, usa una cola acotada y entrega al bucle; `CanalConfiable` gestiona sesiones, ACK y reintentos. La disponibilidad indica trafico aceptado reciente, no una asociacion de radio.
 - AWS: `TelemetriaAWS` separa la tarea de red de la logica local, publica eventos/reported y consume el delta del Shadow; `ContenidoTelemetriaAWS` serializa el contrato, incluida `bancoRFID.marcaTiempoServo`. La Lambda de historial valida y hace una escritura condicional; la de Alexa resuelve la vinculacion persistente del usuario antes de operar sobre el unico Thing configurado.
+
+El HC-SR04 detecta una mano a menos de 10 cm durante 300 ms y envia una solicitud de salida por el canal fiable ESP-NOW; no depende de AWS ni de una tarjeta. Se mide cada 60 ms con un timeout ECHO maximo de 6000 us y rango operativo de 2 a 100 cm. Para rearmar espera 3 s y una retirada observada: una lectura valida de al menos 15 cm o tres lecturas consecutivas sin eco. El control solo acepta la solicitud en modo automatico, si no conoce la puerta abierta y el cerrojo no figura ya desbloqueado; no requiere una lectura Reed vigente.
 
 El Reed no verifica la posicion del pestillo. `estadoCerrojo` describe la ultima orden estimada, no confirmacion mecanica. Un ACK de ESP-NOW, un PUBACK MQTT, la aceptacion de Shadow y la persistencia en DynamoDB son confirmaciones diferentes.
 

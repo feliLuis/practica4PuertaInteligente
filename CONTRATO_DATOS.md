@@ -42,7 +42,7 @@ Los atributos de un evento no se copian todos a Shadow: los perfiles de cada men
 
 `desconocido` se escribe igual para puerta y cerrojo: no se alterna con `desconocida`. Las frases habladas pueden usar gramatica natural y tildes; los datos conservan los valores canonicos.
 
-Motivos actuales incluyen `puerta_abierta`, `puerta_cerrada`, `sensor_conectado`, `sensor_sin_conexion`, `sesion_sensor_cambiada`, `credencial_autorizada`, `uid_desconocido`, `modo_bloqueado`, `datos_sensor_no_disponibles`, `puerta_no_cerrada`, `fallo_orden_servo`, `orden_pwm_emitida`, `sin_cambio`, `temporizador_autocierre_iniciado`, `modo_actualizado`, `autocierre_actualizado`, `autocierre_fuera_de_rango`, `confirmacion_bloqueo_no_disponible`, `lectura_periodica`, `voz_sin_cambio`, `orden_sg90_90_emitida` y `fallo_orden_sg90`. Son diagnosticos, no comprobaciones adicionales de autorizacion.
+Motivos actuales incluyen `puerta_abierta`, `puerta_cerrada`, `sensor_conectado`, `sensor_sin_conexion`, `sesion_sensor_cambiada`, `credencial_autorizada`, `uid_desconocido`, `modo_bloqueado`, `datos_sensor_no_disponibles`, `puerta_no_cerrada`, `fallo_orden_servo`, `orden_pwm_emitida`, `sin_cambio`, `temporizador_autocierre_iniciado`, `modo_actualizado`, `autocierre_actualizado`, `autocierre_fuera_de_rango`, `confirmacion_bloqueo_no_disponible`, `lectura_periodica`, `salida_sensor`, `voz_sin_cambio`, `orden_sg90_90_emitida` y `fallo_orden_sg90`. Son diagnosticos, no comprobaciones adicionales de autorizacion.
 
 ## Campos auxiliares y de almacenamiento
 
@@ -171,7 +171,7 @@ La escritura condicional por clave evita duplicados con el mismo objeto e ID aun
 
 | Componente | Adaptacion local |
 | --- | --- |
-| Sensores y ESP-NOW | El protocolo binario v2 de 34 bytes mantiene `estadoPuerta`, UID, sesiones, secuencia y correlacion. No se convierte a JSON ni cambia su formato. Su `tipo` es tipo de trama, no `tipoEvento` de negocio; `tiempoActivoMs` es reloj monotonico local, no Epoch. El UID solo viaja al control autorizado, no a AWS. |
+| Sensores y ESP-NOW | El protocolo binario v2 conserva la trama de 34 bytes y sus campos. Se anade `SOLICITUD_SALIDA=7` al enum `Tipo`; usa `idSesion`/`secuencia` y los campos sin carga (`estadoPuerta=DESCONOCIDO`, UID vacio y correlacion vacia). El canal fiable confirma con el ACK existente y deduplica por sesion/secuencia. Los tipos desconocidos se rechazan sin efectos ni ACK. `tiempoActivoMs` es reloj monotonico local, no Epoch. El UID solo viaja al control autorizado, no a AWS. |
 | Control | `Evento.tipo` se serializa como `tipoEvento`; las enumeraciones se convierten a cadenas canonicas. Se conservan la autorizacion RFID y las decisiones fisicas existentes. |
 | `ContenidoTelemetriaAWS.cpp` | Emite nombres, valores, motivo y marcas temporales canonicos; omite alias local de credencial por privacidad. El bufer MQTT se ajusta a 640 bytes para las claves descriptivas y rechaza contenido truncado. |
 | Regla IoT propuesta | Proyecta las claves canonicas y obtiene identidad/ingreso del topico y de `timestamp()`. No sobrescribe `marcaTiempo`. |

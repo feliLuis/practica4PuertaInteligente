@@ -9,6 +9,7 @@ public:
   bool enviarPuerta(Protocolo::EstadoPuerta estado);
   bool enviarRFID(const uint8_t* uid, uint8_t longitud, Protocolo::EstadoPuerta estado);
   bool enviarLatido(Protocolo::EstadoPuerta estado);
+  bool enviarSolicitudSalida();
   void establecerEstadoPuerta(Protocolo::EstadoPuerta estado);
 
 private:

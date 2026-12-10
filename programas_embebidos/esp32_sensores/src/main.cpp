@@ -4,6 +4,7 @@
 #include <esp_system.h>
 #include "configuracion.h"
 #include "SensorPuerta.h"
+#include "SensorSalida.h"
 #include "LectorRFID.h"
 #include "EnlaceEspNow.h"
 #include "ConfiguracionEspNow.h"
@@ -11,12 +12,25 @@
 #include "GestorEnlaceSensores.h"
 #include "MonitorSerie.h"
 
+uint16_t medirDistanciaSalidaCm() {
+  digitalWrite(Configuracion::PIN_HCSR04_TRIG, LOW);
+  digitalWrite(Configuracion::PIN_HCSR04_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(Configuracion::PIN_HCSR04_TRIG, LOW);
+  const uint32_t duracionUs =
+      pulseIn(Configuracion::PIN_HCSR04_ECHO, HIGH, Configuracion::TIMEOUT_ECHO_SALIDA_US);
+  return duracionUs ? static_cast<uint16_t>(duracionUs / 58UL) : 0;
+}
+
 SensorPuerta sensorPuerta;
 LectorRFID lectorRFID(Configuracion::RC522_SS, Configuracion::RC522_RST);
 EnlaceEspNow::Configuracion configuracionEnlace = configuracionEspNow();
 EnlaceEspNow enlaceEspNow(configuracionEnlace);
 CanalConfiable canalConfiable(enlaceEspNow, esp_random() | 1U);
 GestorEnlaceSensores enlaceSensores(canalConfiable);
+SensorSalida sensorSalida(medirDistanciaSalidaCm, [] {
+  return enlaceSensores.enviarSolicitudSalida();
+});
 uint32_t ultimoLatido = 0;
 MonitorSerie monitor;
 
@@ -49,10 +63,14 @@ void imprimirEstadoEnlace() {
 
 void setup() {
   Serial.begin(Configuracion::VELOCIDAD_SERIE);
+  pinMode(Configuracion::PIN_HCSR04_TRIG, OUTPUT);
+  pinMode(Configuracion::PIN_HCSR04_ECHO, INPUT);
+  digitalWrite(Configuracion::PIN_HCSR04_TRIG, LOW);
   if (!enlaceSensores.iniciar())
     registrarLinea("[INICIO] ESP-NOW deshabilitado: configura una MAC del par y un canal validos.");
   lectorRFID.iniciar();
   sensorPuerta.iniciar();
+  sensorSalida.iniciar();
   ultimoLatido = millis();
   registrarLinea("[INICIO] El Reed es desconocido hasta permanecer estable 100 ms.");
   registrarLinea("[RFID] UID completo y longitud disponibles en el monitor serie.");
@@ -83,6 +101,7 @@ void loop() {
     ultimoLatido = ahora;
     enlaceSensores.enviarLatido(sensorPuerta.estado());
   }
+  sensorSalida.actualizar();
   for (uint8_t indice = 0; indice < 64 && Serial.available(); ++indice) {
     const auto resultado = monitor.recibir(static_cast<char>(Serial.read()));
     if (resultado == MonitorSerie::Resultado::LISTO) {

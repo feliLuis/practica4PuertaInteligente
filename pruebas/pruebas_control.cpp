@@ -168,6 +168,46 @@ int main() {
     COMPROBAR(segundoValor.movimientos == 0 && segundoValor.eventos.size() == 2);
     COMPROBAR(segundoValor.cantidad(TipoEvento::ACCESO) == 2 && segundoValor.eventos[0].idCredencial[0] == '\0');
   });
+  valorActual.casoPrueba("la solicitud de salida funciona sin Reed y emite acceso sin credencial una sola vez", [] {
+    EntornoPrueba segundoValor;
+    COMPROBAR(aceptado(segundoValor.componente.procesarSolicitudSalida()));
+    COMPROBAR(segundoValor.movimientos == 1 &&
+              segundoValor.componente.estadoCerrojo() == EstadoCerrojo::DESBLOQUEADO);
+    const Evento& acceso = segundoValor.eventos.back();
+    COMPROBAR(acceso.tipo == TipoEvento::ACCESO && acceso.origen == Origen::BORDE &&
+              acceso.resultado == ResultadoEvento::EJECUTADO &&
+              std::strcmp(acceso.motivo, "salida_sensor") == 0 &&
+              acceso.idCredencial[0] == '\0');
+    const size_t eventosPrevios = segundoValor.eventos.size();
+    COMPROBAR(segundoValor.componente.procesarSolicitudSalida().motivo == std::string("sin_cambio"));
+    COMPROBAR(segundoValor.movimientos == 1 && segundoValor.eventos.size() == eventosPrevios);
+  });
+  valorActual.casoPrueba("salida ignora puerta abierta, MANUAL y BLOQUEADO sin emitir eventos", [] {
+    EntornoPrueba segundoValor;
+    segundoValor.abrir();
+    size_t eventosPrevios = segundoValor.eventos.size();
+    COMPROBAR(!aceptado(segundoValor.componente.procesarSolicitudSalida()));
+    COMPROBAR(segundoValor.movimientos == 0 && segundoValor.eventos.size() == eventosPrevios);
+
+    segundoValor.componente.establecerModo(ModoOperacion::MANUAL, diagnostico);
+    eventosPrevios = segundoValor.eventos.size();
+    COMPROBAR(!aceptado(segundoValor.componente.procesarSolicitudSalida()));
+    COMPROBAR(segundoValor.movimientos == 0 && segundoValor.eventos.size() == eventosPrevios);
+
+    segundoValor.componente.establecerModo(ModoOperacion::BLOQUEADO, diagnostico);
+    eventosPrevios = segundoValor.eventos.size();
+    const Resultado bloqueada = segundoValor.componente.procesarSolicitudSalida();
+    COMPROBAR(!aceptado(bloqueada) && std::strcmp(bloqueada.motivo, "modo_bloqueado") == 0);
+    COMPROBAR(segundoValor.movimientos == 0 && segundoValor.eventos.size() == eventosPrevios);
+  });
+  valorActual.casoPrueba("la salida no exige un Reed vigente si el ultimo estado era abierto", [] {
+    EntornoPrueba segundoValor;
+    segundoValor.abrir();
+    Simulacion::ahora = Configuracion::ESPERA_SENSOR_MS;
+    COMPROBAR(aceptado(segundoValor.componente.procesarSolicitudSalida()));
+    COMPROBAR(segundoValor.movimientos == 1 &&
+              segundoValor.componente.estadoCerrojo() == EstadoCerrojo::DESBLOQUEADO);
+  });
   valorActual.casoPrueba("autocierre cuando la puerta comienza cerrada", [] {
     EntornoPrueba segundoValor; segundoValor.cerrar(); segundoValor.desbloquear(); COMPROBAR(segundoValor.componente.autocierrePendiente());
     Simulacion::ahora = 9999; segundoValor.componente.actualizar(); COMPROBAR(segundoValor.movimientos == 1);

@@ -431,6 +431,8 @@ class IntegracionLocal(unittest.TestCase):
              "modoOperacion": "automatico", "segundosAutocierre": 10,
              "sensoresDisponibles": True, "motivo": "puerta_abierta_prolongada"},
             {"tipoEvento": "acceso", "origen": "rfid", "idCredencial": "tarjeta-1"},
+            {"tipoEvento": "acceso", "origen": "borde", "resultado": "ejecutado",
+             "motivo": "salida_sensor"},
             {"tipoEvento": "desbloqueo", "origen": "rfid", "estadoCerrojo": "desbloqueado"},
             {"tipoEvento": "bloqueo", "origen": "borde", "estadoCerrojo": "bloqueado"},
         ]
@@ -446,6 +448,11 @@ class IntegracionLocal(unittest.TestCase):
         self.assertEqual((evento_puerta["resultado"], evento_puerta["estadoPuerta"],
                           evento_puerta["motivo"]),
                          ("ejecutado", "abierta", "puerta_abierta_prolongada"))
+        evento_salida = next(fila for fila in filas if fila.get("motivo") == "salida_sensor")
+        self.assertEqual((evento_salida["tipoEvento"], evento_salida["origen"],
+                          evento_salida["resultado"]),
+                         ("acceso", "borde", "ejecutado"))
+        self.assertNotIn("idCredencial", evento_salida)
         self.assertTrue(all("uid" not in fila for fila in filas))
 
     def test_orden_pendiente_valida_solo_se_aplica_tras_reconexion_virtual(self):

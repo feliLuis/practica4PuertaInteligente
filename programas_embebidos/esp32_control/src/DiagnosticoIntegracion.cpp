@@ -366,6 +366,15 @@ void invalidarLectura(const char* motivo) {
 
 void recibir(const Protocolo::Mensaje& mensaje) {
 #ifdef DEMO_INTEGRAL
+  if (mensaje.tipo == Protocolo::Tipo::SOLICITUD_SALIDA) {
+#ifdef SG90_BANCO
+    const Resultado resultado = simulador.procesarSolicitudSalida();
+    registrarSerie("[SALIDA] resultado=%s motivo=%s.\n",
+                   resultado.resultado == ResultadoEvento::EJECUTADO ? "ejecutado" : "rechazado",
+                   resultado.motivo);
+#endif
+    return;
+  }
   if (mensaje.tipo == Protocolo::Tipo::RFID_PRESENTADO) {
     consultarTarjeta(mensaje);
     return;
@@ -415,6 +424,14 @@ void setup() {
     if (evento.tipo == TipoEvento::PUERTA &&
         strcmp(evento.motivo, "puerta_abierta_prolongada") == 0) {
       indicadoresLocales.iniciarAlertaPuertaAbierta();
+      Evento eventoFisico = evento;
+      eventoFisico.simulado = false;
+      telemetria.registrar(eventoFisico, simulador.segundosAutocierre());
+    }
+    if (evento.tipo == TipoEvento::ACCESO && evento.origen == Origen::BORDE &&
+        evento.resultado == ResultadoEvento::EJECUTADO &&
+        strcmp(evento.motivo, "salida_sensor") == 0) {
+      indicadoresLocales.patronAutorizado();
       Evento eventoFisico = evento;
       eventoFisico.simulado = false;
       telemetria.registrar(eventoFisico, simulador.segundosAutocierre());

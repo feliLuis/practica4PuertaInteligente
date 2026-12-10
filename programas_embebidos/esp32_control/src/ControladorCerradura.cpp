@@ -146,8 +146,9 @@ void ControladorCerradura::invalidarSensor(Origen origen) {
 }
 
 Resultado ControladorCerradura::ejecutarAccion(Accion accion, Origen origen,
-                                     const char* idCredencial) {
-  comprobarVigenciaSensor();
+                                     const char* idCredencial, bool comprobarSensor) {
+  if (comprobarSensor)
+    comprobarVigenciaSensor();
   if (accion != Accion::BLOQUEAR && accion != Accion::DESBLOQUEAR)
     return {ResultadoEvento::RECHAZADO, "accion_invalida"};
   if (accion == Accion::DESBLOQUEAR && modoOperacion_ == ModoOperacion::BLOQUEADO)
@@ -186,6 +187,23 @@ Resultado ControladorCerradura::procesarAccion(Accion accion, Origen origen) {
   if (strcmp(resultado.motivo, "ok") != 0)
     emitir(origen, TipoEvento::SOLICITUD, resultado.resultado == ResultadoEvento::EJECUTADO,
            resultado.motivo);
+  return resultado;
+}
+
+Resultado ControladorCerradura::procesarSolicitudSalida() {
+  if (modoOperacion_ != ModoOperacion::AUTOMATICO)
+    return {ResultadoEvento::RECHAZADO,
+            modoOperacion_ == ModoOperacion::BLOQUEADO ? "modo_bloqueado" : "modo_no_automatico"};
+  if (estadoPuerta_ == Protocolo::EstadoPuerta::ABIERTA && tieneDatosRecientesSensor())
+    return {ResultadoEvento::RECHAZADO, "puerta_abierta"};
+  if (estadoCerrojo_ == EstadoCerrojo::DESBLOQUEADO)
+    return {ResultadoEvento::EJECUTADO, "sin_cambio"};
+
+  const Resultado resultado =
+      ejecutarAccion(Accion::DESBLOQUEAR, Origen::BORDE, nullptr, false);
+  if (resultado.resultado == ResultadoEvento::EJECUTADO &&
+      strcmp(resultado.motivo, "ok") == 0)
+    emitir(Origen::BORDE, TipoEvento::ACCESO, true, "salida_sensor");
   return resultado;
 }
 

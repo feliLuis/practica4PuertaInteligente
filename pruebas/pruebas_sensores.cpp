@@ -1,5 +1,6 @@
 #include "SoportePruebas.h"
 #include "SensorPuerta.h"
+#include "SensorSalida.h"
 #include "LectorRFID.h"
 #include "EnlaceSerie.h"
 #include "configuracion.h"
@@ -14,6 +15,22 @@ void presentarTarjeta(byte longitud = 4) {
   Simulacion::longitudUID = longitud;
   for (byte indice = 0; indice < 10; ++indice) Simulacion::uid[indice] = indice + 1;
 }
+
+struct DobleDistanciaSalida {
+  uint16_t distanciaCm = 0;
+  uint32_t mediciones = 0;
+  uint32_t solicitudes = 0;
+
+  uint16_t medir() {
+    ++mediciones;
+    return distanciaCm;
+  }
+
+  bool solicitar() {
+    ++solicitudes;
+    return true;
+  }
+};
 
 int main() {
   ConjuntoPruebas conjuntoPruebas;
@@ -69,6 +86,127 @@ int main() {
     COMPROBAR(!sensor.actualizar());
     ++Simulacion::ahora;
     COMPROBAR(sensor.actualizar());
+  });
+  conjuntoPruebas.casoPrueba("la salida dispara tras 300 ms de presencia y mide como máximo cada 60 ms", [] {
+    DobleDistanciaSalida doble;
+    doble.distanciaCm = 9;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora <= Configuracion::TIEMPO_PRESENCIA_SALIDA_MS; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+      const uint32_t mediciones = doble.mediciones;
+      sensor.actualizar();
+      COMPROBAR(doble.mediciones == mediciones);
+    }
+    COMPROBAR(doble.solicitudes == 1);
+    COMPROBAR(doble.mediciones == 6);
+  });
+  conjuntoPruebas.casoPrueba("una presencia menor de 300 ms no solicita salida", [] {
+    DobleDistanciaSalida doble;
+    doble.distanciaCm = 5;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora < Configuracion::TIEMPO_PRESENCIA_SALIDA_MS; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    Simulacion::ahora = Configuracion::TIEMPO_PRESENCIA_SALIDA_MS;
+    doble.distanciaCm = Configuracion::DISTANCIA_SALIDA_CM;
+    sensor.actualizar();
+    COMPROBAR(doble.solicitudes == 0);
+  });
+  conjuntoPruebas.casoPrueba("la salida requiere pausa y retirada con tres lecturas sin eco", [] {
+    DobleDistanciaSalida doble;
+    doble.distanciaCm = 5;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora <= 300; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 1);
+
+    for (uint32_t ahora = 360; ahora <= 3300; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 1);
+
+    doble.distanciaCm = 0;
+    for (uint32_t ahora = 3360; ahora <= 3480; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    doble.distanciaCm = 5;
+    for (uint32_t ahora = 3540; ahora <= 3840; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 2);
+  });
+  conjuntoPruebas.casoPrueba("una medición válida de 15 cm permite rearmar después de la pausa", [] {
+    DobleDistanciaSalida doble;
+    doble.distanciaCm = 5;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora <= 300; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    doble.distanciaCm = Configuracion::DISTANCIA_RETIRO_SALIDA_CM;
+    for (uint32_t ahora = 360; ahora <= 3360; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    doble.distanciaCm = 5;
+    for (uint32_t ahora = 3420; ahora <= 3720; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 2);
+  });
+  conjuntoPruebas.casoPrueba("un objeto que regresa cerca durante la pausa exige retirarse otra vez", [] {
+    DobleDistanciaSalida doble;
+    doble.distanciaCm = 5;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora <= 300; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+
+    doble.distanciaCm = Configuracion::DISTANCIA_RETIRO_SALIDA_CM;
+    Simulacion::ahora = 360;
+    sensor.actualizar();
+    doble.distanciaCm = 5;
+    for (uint32_t ahora = 420; ahora <= 3360; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 1);
+
+    doble.distanciaCm = Configuracion::DISTANCIA_RETIRO_SALIDA_CM;
+    Simulacion::ahora = 3420;
+    sensor.actualizar();
+    doble.distanciaCm = 5;
+    for (uint32_t ahora = 3480; ahora <= 3780; ahora += 60) {
+      Simulacion::ahora = ahora;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 2);
+  });
+  conjuntoPruebas.casoPrueba("cero y distancias fuera de rango no detectan una presencia", [] {
+    DobleDistanciaSalida doble;
+    SensorSalida sensor([&] { return doble.medir(); }, [&] { return doble.solicitar(); });
+    sensor.iniciar();
+    for (uint32_t ahora = 0; ahora <= 600; ahora += 60) {
+      Simulacion::ahora = ahora;
+      doble.distanciaCm = ahora % 120 == 0 ? 0 :
+          ahora % 120 == 60 ? 1 : Configuracion::DISTANCIA_MAXIMA_SALIDA_CM + 1;
+      sensor.actualizar();
+    }
+    COMPROBAR(doble.solicitudes == 0);
   });
   conjuntoPruebas.casoPrueba("RFID inicializa SPI con los pines fijos", [] {
     LectorRFID lector(Configuracion::RC522_SS, Configuracion::RC522_RST);

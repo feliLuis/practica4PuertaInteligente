@@ -17,8 +17,8 @@ Protocolo::Mensaje mensaje(Protocolo::Tipo tipo,uint32_t session,uint32_t secuen
 Protocolo::Mensaje respuesta(uint32_t session,uint32_t secuencia,uint32_t sesionDestino,uint32_t secuenciaDestino,Protocolo::EstadoPuerta puerta){auto mensajeActual=mensaje(Protocolo::Tipo::RESPUESTA_ESTADO,session,secuencia,puerta);mensajeActual.sesionCorrelacionada=sesionDestino;mensajeActual.secuenciaCorrelacionada=secuenciaDestino;return mensajeActual;}
 
 struct EntornoControl{
- EnlaceSimulado enlace;CanalConfiable canal{enlace,100};ControladorCerradura controlador{true};GestorEnlaceControl gestor{controlador,canal};int movimientos=0;
- EntornoControl(){controlador.alMover([this](Accion){++movimientos;return true;});COMPROBAR(gestor.iniciar());}
+ EnlaceSimulado enlace;CanalConfiable canal{enlace,100};ControladorCerradura controlador{true};GestorEnlaceControl gestor{controlador,canal};int movimientos=0;std::vector<Evento> eventos;
+ EntornoControl(){controlador.alOcurrirEvento([this](const Evento&eventoActual){eventos.push_back(eventoActual);});controlador.alMover([this](Accion){++movimientos;return true;});COMPROBAR(gestor.iniciar());}
  void sensor(Protocolo::Mensaje mensajeActual){enlace.inyectar(mensajeActual);}void cerrar(uint32_t secuencia=1){
  // El doble confirma la solicitud inicial, igual que un par real.
  auto ack=mensaje(Protocolo::Tipo::ACK,200,1);ack.sesionCorrelacionada=100;

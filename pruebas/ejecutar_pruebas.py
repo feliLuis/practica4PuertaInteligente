@@ -39,7 +39,7 @@ def principal():
     actuador = [f"{control}/src/ServoCerradura.cpp"]
     indicadores = [f"{control}/src/IndicadoresLocales.cpp"]
     lectores = [f"{sensores}/src/SensorPuerta.cpp", f"{sensores}/src/LectorRFID.cpp",
-               f"{sensores}/src/EnlaceSerie.cpp"]
+               f"{sensores}/src/EnlaceSerie.cpp", f"{sensores}/src/SensorSalida.cpp"]
     espera_heredada = ["-DESPERA_SENSOR_PRUEBA_MS=30000UL"]
     tareas = [("estabilidad", control, ["pruebas/pruebas_estabilidad.cpp"] + logica +
              [f"{control}/src/GestorEnlaceControl.cpp", f"{sensores}/src/GestorEnlaceSensores.cpp",

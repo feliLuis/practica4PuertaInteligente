@@ -12,7 +12,8 @@ enum class Tipo : uint8_t {
   LATIDO = 3,
   ACK = 4,
   SOLICITUD_ESTADO = 5,
-  RESPUESTA_ESTADO = 6
+  RESPUESTA_ESTADO = 6,
+  SOLICITUD_SALIDA = 7
 };
 enum class EstadoPuerta : uint8_t { DESCONOCIDO = 0, ABIERTA = 1, CERRADA = 2 };
 

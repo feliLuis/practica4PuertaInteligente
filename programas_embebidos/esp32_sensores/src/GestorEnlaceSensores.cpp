@@ -34,6 +34,10 @@ bool GestorEnlaceSensores::enviarLatido(Protocolo::EstadoPuerta estadoPuerta) {
   return canal_.enviar(Protocolo::Tipo::LATIDO, estadoPuerta) != 0;
 }
 
+bool GestorEnlaceSensores::enviarSolicitudSalida() {
+  return canal_.enviar(Protocolo::Tipo::SOLICITUD_SALIDA) != 0;
+}
+
 void GestorEnlaceSensores::recibir(const Protocolo::Mensaje& mensajeActual) {
   if (mensajeActual.tipo == Protocolo::Tipo::SOLICITUD_ESTADO)
     canal_.enviar(Protocolo::Tipo::RESPUESTA_ESTADO, estadoPuerta_, nullptr, 0,

@@ -18,6 +18,7 @@ int main() {
     COMPROBAR(std::strcmp(Protocolo::nombre(Protocolo::Tipo::ACK), "ack") == 0);
     COMPROBAR(std::strcmp(Protocolo::nombre(Protocolo::Tipo::SOLICITUD_ESTADO), "solicitud_estado") == 0);
     COMPROBAR(std::strcmp(Protocolo::nombre(Protocolo::Tipo::RESPUESTA_ESTADO), "respuesta_estado") == 0);
+    COMPROBAR(std::strcmp(Protocolo::nombre(Protocolo::Tipo::SOLICITUD_SALIDA), "solicitud_salida") == 0);
     COMPROBAR(std::strcmp(Protocolo::nombre(static_cast<Protocolo::Tipo>(255)), "desconocido") == 0);
   });
   conjuntoPruebas.casoPrueba("el formato UID produce texto hexadecimal en mayúsculas", [] {
@@ -67,6 +68,25 @@ int main() {
     Protocolo::Mensaje decodificado{};
     COMPROBAR(Protocolo::decodificar(trama, sizeof(trama), decodificado) == Protocolo::ErrorValidacion::NINGUNO);
     COMPROBAR(decodificado.secuencia == 42 && decodificado.estadoPuerta == Protocolo::EstadoPuerta::CERRADA);
+  });
+  conjuntoPruebas.casoPrueba("la solicitud de salida usa el tipo nuevo en la trama v2 de 34 bytes", [] {
+    Protocolo::Mensaje mensaje{};
+    mensaje.version = Protocolo::VERSION;
+    mensaje.tipo = Protocolo::Tipo::SOLICITUD_SALIDA;
+    mensaje.idSesion = 17;
+    mensaje.secuencia = 23;
+    mensaje.estadoPuerta = Protocolo::EstadoPuerta::DESCONOCIDO;
+    mensaje.tiempoActivoMs = 456;
+    uint8_t trama[Protocolo::TAMANO_TRAMA]{};
+    COMPROBAR(Protocolo::TAMANO_TRAMA == 34 && Protocolo::codificar(mensaje, trama, sizeof(trama)));
+    COMPROBAR(trama[0] == Protocolo::VERSION && trama[1] == 7);
+    Protocolo::Mensaje decodificado{};
+    COMPROBAR(Protocolo::decodificar(trama, sizeof(trama), decodificado) ==
+              Protocolo::ErrorValidacion::NINGUNO);
+    COMPROBAR(decodificado.tipo == Protocolo::Tipo::SOLICITUD_SALIDA &&
+              decodificado.idSesion == 17 && decodificado.secuencia == 23 &&
+              decodificado.longitudUID == 0 &&
+              decodificado.estadoPuerta == Protocolo::EstadoPuerta::DESCONOCIDO);
   });
   conjuntoPruebas.casoPrueba("el decodificador rechaza tamaños, versiones, tipos, sesiones y secuencias incorrectos", [] {
     Protocolo::Mensaje mensajeActual{}; uint8_t trama[Protocolo::TAMANO_TRAMA]{};

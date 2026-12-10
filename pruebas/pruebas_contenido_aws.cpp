@@ -113,6 +113,24 @@ int main() {
               strstr(contenido, "\"motivo\":\"puerta_abierta_prolongada\""));
   });
 
+  Evento salida{};
+  salida.tipo = TipoEvento::ACCESO;
+  salida.origen = Origen::BORDE;
+  salida.resultado = ResultadoEvento::EJECUTADO;
+  salida.estadoPuerta = Protocolo::EstadoPuerta::CERRADA;
+  salida.estadoCerrojo = EstadoCerrojo::DESBLOQUEADO;
+  salida.modoOperacion = ModoOperacion::AUTOMATICO;
+  salida.secuencia = 12;
+  strcpy(salida.motivo, "salida_sensor");
+  conjuntoPruebas.casoPrueba("la salida por sensor usa enums aceptados y omite la credencial", [&] {
+    COMPROBAR(ContenidoAWS::evento(contenido, sizeof(contenido), salida, 10, id, false));
+    COMPROBAR(strstr(contenido, "\"tipoEvento\":\"acceso\"") &&
+              strstr(contenido, "\"origen\":\"borde\"") &&
+              strstr(contenido, "\"resultado\":\"ejecutado\"") &&
+              strstr(contenido, "\"motivo\":\"salida_sensor\"") &&
+              !strstr(contenido, "idCredencial"));
+  });
+
   acceso.tipo = TipoEvento::BLOQUEO;
   acceso.origen = Origen::BORDE;
   acceso.estadoCerrojo = EstadoCerrojo::BLOQUEADO;

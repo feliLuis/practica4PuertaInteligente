@@ -20,6 +20,7 @@ public:
                         Origen origen = Origen::BORDE);
   void invalidarSensor(Origen origen = Origen::BORDE);
   Resultado procesarAccion(Accion accion, Origen origen);
+  Resultado procesarSolicitudSalida();
   Resultado procesarUID(const uint8_t* uid, uint8_t longitud, Origen origen = Origen::RFID);
   Resultado establecerModo(ModoOperacion modoOperacion, Origen origen);
   Resultado establecerAutocierre(uint32_t segundos, Origen origen);
@@ -32,7 +33,8 @@ public:
   bool autocierrePendiente() const;
 
 private:
-  Resultado ejecutarAccion(Accion accion, Origen origen, const char* idCredencial);
+  Resultado ejecutarAccion(Accion accion, Origen origen, const char* idCredencial,
+                           bool comprobarSensor = true);
   void emitir(Origen origen, TipoEvento tipo, bool ejecutado, const char* motivo,
             const char* idCredencial = nullptr);
   void cancelarAutocierre();

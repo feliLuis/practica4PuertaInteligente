@@ -124,6 +124,13 @@ void GestorEnlaceControl::recibir(const Protocolo::Mensaje& mensajeActual) {
       inicializacionCompleta_ = true;
     return;
   }
+  if (mensajeActual.tipo == Protocolo::Tipo::SOLICITUD_SALIDA) {
+    const Resultado resultado = controlador_.procesarSolicitudSalida();
+    registrarSerie("[SALIDA] resultado=%s motivo=%s.\n",
+                   resultado.resultado == ResultadoEvento::EJECUTADO ? "ejecutado" : "rechazado",
+                   resultado.motivo);
+    return;
+  }
   if (mensajeActual.tipo != Protocolo::Tipo::RESPUESTA_ESTADO)
     return;
   const bool inicial = secuenciaSolicitudInicial_ != 0 && mensajeActual.idSesion == sesionPar_ &&

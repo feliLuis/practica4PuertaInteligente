@@ -41,6 +41,8 @@ const char* nombre(Tipo tipoMensaje) {
     return "solicitud_estado";
   case Tipo::RESPUESTA_ESTADO:
     return "respuesta_estado";
+  case Tipo::SOLICITUD_SALIDA:
+    return "solicitud_salida";
   default:
     return "desconocido";
   }
@@ -89,7 +91,7 @@ bool origenAutorizado(const uint8_t* esperado, const uint8_t* recibidos) {
 ErrorValidacion validar(const Mensaje& mensaje) {
   if (mensaje.version != VERSION)
     return ErrorValidacion::VERSION;
-  if (mensaje.tipo < Tipo::ESTADO_REED || mensaje.tipo > Tipo::RESPUESTA_ESTADO)
+  if (mensaje.tipo < Tipo::ESTADO_REED || mensaje.tipo > Tipo::SOLICITUD_SALIDA)
     return ErrorValidacion::TIPO;
   if (!mensaje.idSesion)
     return ErrorValidacion::SESION;
@@ -128,6 +130,11 @@ ErrorValidacion validar(const Mensaje& mensaje) {
       return ErrorValidacion::CONTENIDO;
     break;
   case Tipo::SOLICITUD_ESTADO:
+    if (mensaje.longitudUID || mensaje.sesionCorrelacionada || mensaje.secuenciaCorrelacionada ||
+        mensaje.estadoPuerta != EstadoPuerta::DESCONOCIDO)
+      return ErrorValidacion::CONTENIDO;
+    break;
+  case Tipo::SOLICITUD_SALIDA:
     if (mensaje.longitudUID || mensaje.sesionCorrelacionada || mensaje.secuenciaCorrelacionada ||
         mensaje.estadoPuerta != EstadoPuerta::DESCONOCIDO)
       return ErrorValidacion::CONTENIDO;
